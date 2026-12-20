@@ -1,4 +1,5 @@
 """Hằng số và thiết bị dùng chung cho cả package."""
+import os
 from pathlib import Path
 
 import torch
@@ -7,7 +8,8 @@ SEED = 42
 torch.manual_seed(SEED)
 
 # Longformer đã finetune SQuAD v2: biết trả lời "không có đáp án". Chỉ hiểu tiếng Anh.
-MODEL_NAME = "mrm8488/longformer-base-4096-finetuned-squadv2"
+# Có thể đặt biến môi trường LONGFORMER_MODEL trỏ tới thư mục model đã tải sẵn (khi mạng chặn Hugging Face).
+MODEL_NAME = os.environ.get("LONGFORMER_MODEL", "mrm8488/longformer-base-4096-finetuned-squadv2")
 LONG_LEN = 4096  # độ dài tối đa của Longformer
 CHUNK_LEN = 512  # độ dài của model kiểu BERT cổ điển
 LONG_OVERLAP = 128  # chồng nhau giữa hai cửa sổ khi hợp đồng dài hơn 4096 token
