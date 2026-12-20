@@ -11,7 +11,10 @@ def to_highlight(context, result):
     Nếu có đáp án: [(trước đáp án, None), (đáp án, "đáp án"), (sau đáp án, None)] theo result["char_start"], result["char_end"].
     Nếu không: [(toàn bộ hợp đồng, None)]. Ghép các đoạn lại phải ra đúng văn bản gốc.
     """
-    ...
+    if not result["found"]:
+        return [(context, None)]
+    start, end = result["char_start"], result["char_end"]
+    return [(context[:start], None), (context[start:end], "đáp án"), (context[end:], None)]
 
 
 def describe(result, title, correct=None):

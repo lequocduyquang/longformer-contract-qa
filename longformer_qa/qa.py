@@ -13,7 +13,9 @@ def create_question_global_mask(ids_list, sep_token_id):
     Trả về tensor kiểu long, shape (1, len(ids_list)), nằm trên `device`.
     Gợi ý: torch.zeros(...), ids_list.index(sep_token_id). Cùng ý với bài 02, TODO 4.
     """
-    ...
+    global_mask = torch.zeros(1, len(ids_list), dtype=torch.long, device=device)
+    global_mask[0, : ids_list.index(sep_token_id) + 1] = 1
+    return global_mask
 
 
 def find_best_span(start_logits, end_logits, context_pos, offsets):
@@ -26,7 +28,16 @@ def find_best_span(start_logits, end_logits, context_pos, offsets):
     Để nhanh, chỉ thử TOP_K vị trí đầu và TOP_K vị trí cuối tốt nhất (tensor.topk).
     Trả về (điểm, ký tự đầu, ký tự cuối); nếu không có đoạn hợp lệ thì (-inf, 0, 0).
     """
-    ...
+    top_starts = context_pos[start_logits[context_pos].topk(min(TOP_K, len(context_pos))).indices]
+    top_ends = context_pos[end_logits[context_pos].topk(min(TOP_K, len(context_pos))).indices]
+    best = (float("-inf"), 0, 0)
+    for start in top_starts.tolist():
+        for end in top_ends.tolist():
+            if start <= end < start + MAX_ANSWER_TOKENS:
+                score = (start_logits[start] + end_logits[end]).item()
+                if score > best[0]:
+                    best = (score, offsets[start][0], offsets[end][1])
+    return best
 
 
 def has_answer(best_score, null_score, threshold=0.0):
@@ -34,7 +45,7 @@ def has_answer(best_score, null_score, threshold=0.0):
 
     Trả về True hoặc False.
     """
-    ...
+    return best_score > null_score + threshold
 
 
 def answer_question(tokenizer, model, question, context, max_length, overlap):

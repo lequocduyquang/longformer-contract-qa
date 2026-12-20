@@ -1,4 +1,6 @@
-# Bài tập: app hỏi đáp hợp đồng thật với Longformer
+# Đáp án: app hỏi đáp hợp đồng thật với Longformer
+
+> **Nhánh `main` = nhánh `develop` với 7 TODO đã được điền.** So sánh hai nhánh (`git diff develop main`) sẽ thấy đúng phần thân của 7 hàm, không có gì khác ngoài README này. Nếu bạn đang làm bài, hãy ở nhánh `develop`.
 
 Bạn nhận một app đã dựng sẵn khung (giao diện, nạp model, đọc dữ liệu). **Phần lõi bị bỏ trống: 7 TODO.** Điền xong, app chạy được và bạn tự đo xem Longformer có thật sự hơn cắt chunk 512 hay không.
 
