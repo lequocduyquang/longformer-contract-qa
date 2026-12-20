@@ -33,7 +33,7 @@ def test_rendering_and_ui_build(tokenizer, model, contract):
     assert build_demo(tokenizer, model) is not None
 
 
-def test_todo7_evaluate_dataset_counts_every_question(tokenizer, model, contract):
+def test_evaluate_dataset_counts_every_question(tokenizer, model, contract):
     contracts = [contract]
     stats = evaluate_dataset(tokenizer, model, contracts, CHUNK_LEN, 64)
     assert stats["num_questions"] == len(contract["questions"])

@@ -6,7 +6,7 @@ from longformer_qa.qa import answer_question
 
 
 def is_correct(result, gold_answers):
-    """TODO 5: model trả lời đúng không?
+    """Model trả lời đúng không?
 
     - gold_answers là danh sách {"text", "start"}; "start" là vị trí ký tự đầu của đáp án chuẩn trong hợp đồng.
     - Không có đáp án chuẩn (danh sách rỗng): đúng khi model nói không tìm thấy (result["found"] là False).
@@ -29,7 +29,7 @@ def normalize_tokens(text):
 
 
 def token_f1(predicted, gold_texts):
-    """TODO 6: F1 theo token giữa đáp án model và đáp án chuẩn (khắt khe hơn is_correct).
+    """F1 theo token giữa đáp án model và đáp án chuẩn (khắt khe hơn is_correct).
 
     - Dùng normalize_tokens (cho sẵn) để chuẩn hoá cả hai bên.
     - precision = token chung / token của model; recall = token chung / token của đáp án chuẩn; F1 = 2PR / (P + R).
@@ -51,7 +51,7 @@ def token_f1(predicted, gold_texts):
 
 
 def evaluate_dataset(tokenizer, model, contracts, max_length, overlap):
-    """TODO 7: chạy MỌI câu hỏi của MỌI hợp đồng với một cấu hình cửa sổ, trả về thống kê gộp.
+    """Chạy MỌI câu hỏi của MỌI hợp đồng với một cấu hình cửa sổ, trả về thống kê gộp.
 
     Với mỗi câu hỏi: gọi answer_question, rồi tính is_correct và token_f1 (so với [g["text"] for g in item["answers"]]).
     Trả về dict có đúng các khoá: num_questions, accuracy (tỉ lệ is_correct), mean_f1, mean_seconds, mean_passes.

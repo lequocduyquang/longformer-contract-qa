@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 
 
 def to_highlight(context, result):
-    """TODO 4: chia hợp đồng thành các đoạn (văn bản, nhãn) cho gr.HighlightedText.
+    """Chia hợp đồng thành các đoạn (văn bản, nhãn) cho gr.HighlightedText.
 
     Nếu có đáp án: [(trước đáp án, None), (đáp án, "đáp án"), (sau đáp án, None)] theo result["char_start"], result["char_end"].
     Nếu không: [(toàn bộ hợp đồng, None)]. Ghép các đoạn lại phải ra đúng văn bản gốc.
