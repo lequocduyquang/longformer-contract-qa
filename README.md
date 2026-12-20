@@ -106,3 +106,20 @@ git checkout -b ten-ban/todo      # tạo nhánh riêng của bạn, làm và co
 ```
 
 Nhánh `main` là bản đáp án đầy đủ: chỉ mở xem **sau khi** bạn đã tự làm hoặc kẹt thật sự.
+
+## Xử lý lỗi thường gặp
+
+**`403 Forbidden` khi tải model (`cas-server.xethub.hf.co`, `OSError: Can't load the model ...`)**
+
+Mạng đang chặn tên miền tải trọng số của Hugging Face (hay gặp khi bật VPN hoặc dùng mạng công ty). Thử lần lượt:
+
+1. Tắt VPN hoặc đổi sang mạng khác (điện thoại phát wifi), rồi chạy lại.
+2. Chạy trên Google Colab (không bị chặn).
+3. Tải model ở một máy có mạng thoáng, rồi copy thư mục sang máy của bạn:
+
+```
+python -c "from huggingface_hub import snapshot_download; snapshot_download('mrm8488/longformer-base-4096-finetuned-squadv2', local_dir='model-longformer', allow_patterns=['*.json', '*.txt', 'pytorch_model.bin'])"
+LONGFORMER_MODEL=./model-longformer python main.py      # Windows PowerShell: $env:LONGFORMER_MODEL="./model-longformer"; python main.py
+```
+
+Chạy `pytest` không cần tải trọng số, nên vẫn chạy được khi bị chặn (chỉ cần tải tokenizer nhỏ).
