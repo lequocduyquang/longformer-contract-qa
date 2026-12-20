@@ -37,6 +37,27 @@ def has_answer(best_score, null_score, threshold=0.0):
     ...
 
 
+def encode_windows(tokenizer, question, context, max_length, overlap):
+    """TODO 4: chia (câu hỏi + hợp đồng) thành các cửa sổ <= max_length token, chồng nhau `overlap` token.
+
+    Đây chính là chỗ Longformer khác chunk 512: max_length=4096 thì hợp đồng thường chỉ còn 1 cửa sổ.
+    Gọi tokenizer(question, context, ...) với: chỉ cắt phần hợp đồng (truncation="only_second"), max_length, stride=overlap,
+    return_overflowing_tokens=True (trả nhiều cửa sổ), return_offsets_mapping=True (để biết vị trí ký tự của từng token).
+    Trả về đúng đối tượng mà tokenizer trả về.
+    """
+    ...
+
+
+def run_window(model, input_ids, global_mask):
+    """TODO 5: chạy model trên MỘT cửa sổ, trả về (start_logits, end_logits).
+
+    - input_ids và global_mask: tensor shape (1, độ dài cửa sổ). Không cần tính gradient.
+    - Phải truyền cả attention_mask (toàn 1) và global_attention_mask=global_mask vào model: đây là chỗ Longformer dùng global attention.
+    - Trả về hai tensor 1 chiều (độ dài cửa sổ), kiểu float32, nằm trên CPU (out.start_logits[0], out.end_logits[0]).
+    """
+    ...
+
+
 def answer_question(tokenizer, model, question, context, max_length, overlap):
     """Cắt hợp đồng thành các cửa sổ <= max_length token (chồng nhau `overlap` token), hỏi từng cửa sổ.
 
@@ -44,10 +65,7 @@ def answer_question(tokenizer, model, question, context, max_length, overlap):
     chunks (khoảng ký tự mỗi cửa sổ phủ), num_passes, seconds.
     """
     start_time = time.perf_counter()
-    enc = tokenizer(
-        question, context, truncation="only_second", max_length=max_length, stride=overlap,
-        return_overflowing_tokens=True, return_offsets_mapping=True,
-    )
+    enc = encode_windows(tokenizer, question, context, max_length, overlap)
     best_score, char_start, char_end = float("-inf"), 0, 0
     min_null_score = float("inf")
     chunks = []
@@ -58,10 +76,7 @@ def answer_question(tokenizer, model, question, context, max_length, overlap):
 
         input_ids = torch.tensor([ids_list], device=device)
         global_mask = create_question_global_mask(ids_list, tokenizer.sep_token_id)
-        with torch.no_grad():
-            out = model(input_ids, attention_mask=torch.ones_like(input_ids), global_attention_mask=global_mask)
-        start_logits = out.start_logits[0].float().cpu()
-        end_logits = out.end_logits[0].float().cpu()
+        start_logits, end_logits = run_window(model, input_ids, global_mask)
 
         min_null_score = min(min_null_score, (start_logits[0] + end_logits[0]).item())  # vị trí 0 = <s> = "không có"
         score, span_start, span_end = find_best_span(start_logits, end_logits, context_pos, offsets)

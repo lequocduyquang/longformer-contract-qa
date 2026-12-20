@@ -1,48 +1,55 @@
 # Bài tập: app hỏi đáp hợp đồng thật với Longformer
 
-Bạn nhận một app đã dựng sẵn khung (giao diện, nạp model, đọc dữ liệu). **Phần lõi bị bỏ trống: 7 TODO.** Điền xong, app chạy được và bạn tự đo xem Longformer có thật sự hơn cắt chunk 512 hay không.
+
+Bạn nhận một app đã dựng sẵn khung (giao diện, nạp model, đọc dữ liệu). **Phần lõi bị bỏ trống: 5 TODO.** Điền xong, app chạy được và bạn vào thử nghiệm ngay xem Longformer có thật sự hơn cắt chunk 512 hay không.
 
 Dữ liệu: hợp đồng thật của bộ CUAD (CC BY 4.0, The Atticus Project), mỗi câu hỏi có đáp án chuẩn do luật sư gán nhãn. Model chỉ hiểu **tiếng Anh**.
 
 ## Cách làm
 
 1. `pip install -r requirements.txt -r requirements-dev.txt`
-2. `pytest` (lúc đầu **gần như mọi test đều báo lỗi**, đó là bình thường: test viết trước, code điền sau).
-3. Mở file có `TODO`, đọc docstring (có gợi ý), điền code, chạy lại `pytest` cho tới khi xanh hết.
-4. Chạy app: `python main.py` (Colab: `python main.py --share`). Thử vài hợp đồng và câu hỏi.
-5. Chạy `python -m scripts.evaluate_all` trên Colab T4, **chép bảng kết quả** vào phần "Nhận xét" bên dưới.
+2. `pytest`: lúc đầu **nhiều test báo lỗi**, đó là bình thường (test viết trước, code điền sau).
+3. Mở `longformer_qa/qa.py`, điền 5 TODO theo thứ tự, chạy lại `pytest` sau mỗi TODO cho tới khi xanh hết.
+4. **Chạy app và thử nghiệm**: `python main.py` (Colab: `python main.py --share`). Phần hiển thị, chấm đúng/sai và đo cả bộ hợp đồng đã làm sẵn, bạn chỉ cần điền lõi là app chạy.
+5. Làm bảng "Thử nghiệm" ở dưới, ghi vào phần "Nhận xét của bạn".
 
-## 7 TODO
+## 5 TODO (cả 5 nằm trong `longformer_qa/qa.py`)
 
-| # | Hàm | File | Test | Ý chính |
-|---|---|---|---|---|
-| 1 | `create_question_global_mask` | `longformer_qa/qa.py` | `tests/test_qa.py` | Global attention cho câu hỏi (giống bài 02, TODO 4) |
-| 2 | `find_best_span` | `longformer_qa/qa.py` | `tests/test_qa.py` | Chọn đoạn đáp án: đầu <= cuối < đầu + 30, chỉ trong phần hợp đồng |
-| 3 | `has_answer` | `longformer_qa/qa.py` | `tests/test_qa.py` | Luật "không có đáp án" của SQuAD v2 |
-| 4 | `to_highlight` | `longformer_qa/visualization.py` | `tests/test_visualization.py` | Tách văn bản để tô vàng đáp án |
-| 5 | `is_correct` | `longformer_qa/evaluation.py` | `tests/test_evaluation.py` | Đoạn model chọn có chạm đáp án chuẩn không |
-| 6 | `token_f1` | `longformer_qa/evaluation.py` | `tests/test_evaluation.py` | Thước đo khắt khe hơn `is_correct` |
-| 7 | `evaluate_dataset` | `longformer_qa/evaluation.py` | `tests/test_pipeline.py` | Đo cả bộ hợp đồng, ra bảng chứng cứ |
+| # | Hàm | Test | Ý chính |
+|---|---|---|---|
+| 1 | `create_question_global_mask` | `tests/test_qa.py` | Global attention cho câu hỏi (giống bài 02, TODO 4) |
+| 2 | `find_best_span` | `tests/test_qa.py` | Chọn đoạn đáp án: đầu <= cuối < đầu + 30, chỉ trong phần hợp đồng |
+| 3 | `has_answer` | `tests/test_qa.py` | Luật "không có đáp án" của SQuAD v2 |
+| 4 | `encode_windows` | `tests/test_qa.py` | Chia hợp đồng thành cửa sổ: chỗ Longformer 4096 khác chunk 512 |
+| 5 | `run_window` | `tests/test_qa.py` | Chạy model trên một cửa sổ, truyền `global_attention_mask` |
 
-Thứ tự gợi ý: 1, 2, 3 (chạy được model) → 4 (app tô đáp án) → 5, 6 → 7 (bảng so sánh).
+Thứ tự: 1 → 2 → 3 → 4 → 5. Khi cả 5 xong, `answer_question` (cho sẵn) ghép chúng lại và app chạy được.
 
-## Câu hỏi nghĩ thêm (không có test, ghi vài dòng trả lời)
+## Thử nghiệm khi app đã chạy
 
-1. `is_correct` chỉ cần **chạm** đáp án chuẩn. Một đoạn dài 30 token bao trùm đáp án có được tính đúng không? So `accuracy` và `mean_f1` trong bảng: chênh nhiều thì nói lên điều gì?
-2. Khi chunk 512, mỗi chunk chạy riêng và code lấy **điểm "không có" nhỏ nhất** giữa các chunk. Điều đó làm chế độ chunk dễ trả lời hơn hay khó hơn so với Longformer? Thử đổi `threshold` của `has_answer` để kiểm tra.
-3. Câu hỏi nào Longformer đúng mà chunk sai, và ngược lại? Đáp án nằm ở đâu trong hợp đồng (đầu, giữa, cuối)? Overlap 0, 64, 128 ảnh hưởng thế nào?
-4. Bảng đo có 64 câu hỏi từ 8 hợp đồng: có đủ để kết luận không? Điều gì có thể làm kết quả của bạn lệch?
+Chọn hợp đồng bất kỳ, thử các việc sau và ghi lại điều bạn thấy:
 
-## Mở rộng (chọn một nếu còn thời gian)
+1. Hỏi "Which law governs this contract?". Nhìn **bản đồ cửa sổ**: Longformer mấy lần chạy, chunk mấy lần chạy? Vạch đỏ (model chọn) có trùng vạch xanh lá (đáp án chuẩn) không?
+2. Hỏi lần lượt cả 8 câu hỏi mẫu của một hợp đồng. Câu nào Longformer đúng mà chunk sai, câu nào ngược lại, câu nào cả hai cùng đúng?
+3. Kéo slider overlap của chunk về 0 rồi hỏi lại. Có câu nào đổi từ đúng sang sai không? Đáp án lúc đó nằm ở đâu so với chỗ chunk bị cắt?
+4. Tự gõ một câu hỏi **không có đáp án** trong hợp đồng (ví dụ "What is the tenant's favourite colour?"). Model có nói "không tìm thấy" không?
+5. Đổi sang hợp đồng khác, lặp lại việc 2. Kết quả có giống nhau không?
 
+## Câu hỏi nghĩ thêm (ghi vài dòng)
+
+1. Vì sao câu hỏi phải là token **global**? Nếu bỏ global (TODO 1 trả toàn 0) thì điểm đáp án đổi thế nào?
+2. Khi chunk 512, mỗi chunk chạy riêng và code lấy **điểm "không có" nhỏ nhất** giữa các chunk (xem `answer_question`). Điều đó làm chế độ chunk dễ trả lời hơn hay khó hơn Longformer? Thử đổi `threshold` của `has_answer`.
+3. Longformer đọc một lượt, nhưng hợp đồng dài hơn 4096 token thì sao? Làm sao biết?
+
+## Mở rộng (tuỳ chọn, nếu còn thời gian)
+
+- Chạy `python -m scripts.evaluate_all` để có bảng chính xác trên cả bộ hợp đồng (nên dùng Colab T4). Phần đo này đã làm sẵn.
 - Thêm slider ngưỡng "không có đáp án" vào `ui.py` và truyền xuống `has_answer`.
-- Viết `ui_fastapi.py`: cùng `longformer_qa.qa.answer_question`, nhưng trả JSON qua FastAPI. Lõi không phải sửa.
-- Thêm hợp đồng thứ 9 của riêng bạn vào `data/cuad-mau.json` (cần đáp án chuẩn), đo lại.
-- Tiếng Việt: model này không hiểu. Bạn nghĩ cần những gì để làm bản tiếng Việt?
+- Viết `ui_fastapi.py`: cùng `answer_question` nhưng trả JSON qua FastAPI; lõi không phải sửa.
 
 ## Nhận xét của bạn
 
-(Dán bảng từ `scripts.evaluate_all` và trả lời các câu hỏi nghĩ thêm ở đây.)
+(Ghi kết quả các việc thử nghiệm và trả lời các câu hỏi nghĩ thêm ở đây.)
 
 ## Chạy
 
