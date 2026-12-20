@@ -9,6 +9,9 @@ torch.manual_seed(SEED)
 
 # Longformer đã finetune SQuAD v2: biết trả lời "không có đáp án". Chỉ hiểu tiếng Anh.
 HUB_MODEL_NAME = "mrm8488/longformer-base-4096-finetuned-squadv2"
+# Nhánh main của model chỉ có pytorch_model.bin (pickle cũ, PyTorch mới từ chối đọc). Commit này là bản safetensors do
+# bot chính thức của Hugging Face (SFconvertbot) tạo ở pull request #5; ghim theo mã commit để nội dung không đổi.
+HUB_REVISION = "c36efccfeb4229f91f0b14bc2cd51e56f061afb5"
 # Thư mục model đã đổi sang safetensors bằng `python -m scripts.convert_model`: nếu có thì dùng nó thay vì tải từ Hugging Face.
 LOCAL_MODEL_DIR = Path(__file__).resolve().parent.parent / "model-longformer"
 # Biến môi trường LONGFORMER_MODEL (thư mục hoặc tên model) ghi đè mọi lựa chọn trên.

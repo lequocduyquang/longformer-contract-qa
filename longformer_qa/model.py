@@ -3,7 +3,7 @@ import pickle
 
 from transformers import AutoTokenizer, LongformerForQuestionAnswering
 
-from longformer_qa.config import MODEL_NAME, device
+from longformer_qa.config import HUB_MODEL_NAME, HUB_REVISION, MODEL_NAME, device
 
 
 DOWNLOAD_HINT = (
@@ -24,9 +24,10 @@ LEGACY_HINT = (
 
 def load_model(model_name=MODEL_NAME):
     """Nạp tokenizer và model hỏi đáp, đưa lên thiết bị, bật chế độ dùng (eval)."""
+    revision = HUB_REVISION if model_name == HUB_MODEL_NAME else None  # model cục bộ thì không cần revision
     try:
-        tokenizer = AutoTokenizer.from_pretrained(model_name)
-        model = LongformerForQuestionAnswering.from_pretrained(model_name).to(device).eval()
+        tokenizer = AutoTokenizer.from_pretrained(model_name, revision=revision)
+        model = LongformerForQuestionAnswering.from_pretrained(model_name, revision=revision).to(device).eval()
     except pickle.UnpicklingError as error:
         raise RuntimeError(LEGACY_HINT.format(model_name=model_name)) from error
     except (OSError, RuntimeError) as error:
