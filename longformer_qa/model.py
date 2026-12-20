@@ -1,4 +1,6 @@
 """Nạp tokenizer và model hỏi đáp."""
+import pickle
+
 from transformers import AutoTokenizer, LongformerForQuestionAnswering
 
 from longformer_qa.config import MODEL_NAME, device
@@ -12,11 +14,21 @@ DOWNLOAD_HINT = (
 )
 
 
+LEGACY_HINT = (
+    "Model '{model_name}' lưu bằng định dạng pickle cũ nên PyTorch mới từ chối đọc (vì lý do an toàn). "
+    "Chạy MỘT lần: python -m scripts.convert_model (đổi sang safetensors, lưu vào thư mục model-longformer/). "
+    "Script đó chấp nhận rủi ro của pickle, nên chạy trên Colab hoặc chỉ với model bạn tin tưởng. "
+    "Sau đó chạy lại python main.py."
+)
+
+
 def load_model(model_name=MODEL_NAME):
     """Nạp tokenizer và model hỏi đáp, đưa lên thiết bị, bật chế độ dùng (eval)."""
     try:
         tokenizer = AutoTokenizer.from_pretrained(model_name)
         model = LongformerForQuestionAnswering.from_pretrained(model_name).to(device).eval()
+    except pickle.UnpicklingError as error:
+        raise RuntimeError(LEGACY_HINT.format(model_name=model_name)) from error
     except (OSError, RuntimeError) as error:
         raise RuntimeError(DOWNLOAD_HINT.format(model_name=model_name)) from error
     if device.type == "cuda":

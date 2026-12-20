@@ -8,8 +8,11 @@ SEED = 42
 torch.manual_seed(SEED)
 
 # Longformer đã finetune SQuAD v2: biết trả lời "không có đáp án". Chỉ hiểu tiếng Anh.
-# Có thể đặt biến môi trường LONGFORMER_MODEL trỏ tới thư mục model đã tải sẵn (khi mạng chặn Hugging Face).
-MODEL_NAME = os.environ.get("LONGFORMER_MODEL", "mrm8488/longformer-base-4096-finetuned-squadv2")
+HUB_MODEL_NAME = "mrm8488/longformer-base-4096-finetuned-squadv2"
+# Thư mục model đã đổi sang safetensors bằng `python -m scripts.convert_model`: nếu có thì dùng nó thay vì tải từ Hugging Face.
+LOCAL_MODEL_DIR = Path(__file__).resolve().parent.parent / "model-longformer"
+# Biến môi trường LONGFORMER_MODEL (thư mục hoặc tên model) ghi đè mọi lựa chọn trên.
+MODEL_NAME = os.environ.get("LONGFORMER_MODEL", str(LOCAL_MODEL_DIR) if LOCAL_MODEL_DIR.exists() else HUB_MODEL_NAME)
 LONG_LEN = 4096  # độ dài tối đa của Longformer
 CHUNK_LEN = 512  # độ dài của model kiểu BERT cổ điển
 LONG_OVERLAP = 128  # chồng nhau giữa hai cửa sổ khi hợp đồng dài hơn 4096 token
