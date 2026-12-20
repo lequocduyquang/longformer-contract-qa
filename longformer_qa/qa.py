@@ -7,29 +7,34 @@ from longformer_qa.config import MAX_ANSWER_TOKENS, TOP_K, device
 
 
 def create_question_global_mask(ids_list, sep_token_id):
-    """Câu hỏi (tới SEP đầu tiên) là global, phần hợp đồng chỉ nhìn trong cửa sổ."""
-    global_mask = torch.zeros(1, len(ids_list), dtype=torch.long, device=device)
-    global_mask[0, : ids_list.index(sep_token_id) + 1] = 1
-    return global_mask
+    """TODO 1: tạo global attention mask cho MỘT chuỗi (câu hỏi + hợp đồng).
+
+    Câu hỏi (từ đầu chuỗi tới SEP ĐẦU TIÊN, gồm cả SEP) là global = 1; phần hợp đồng là 0.
+    Trả về tensor kiểu long, shape (1, len(ids_list)), nằm trên `device`.
+    Gợi ý: torch.zeros(...), ids_list.index(sep_token_id). Cùng ý với bài 02, TODO 4.
+    """
+    ...
 
 
 def find_best_span(start_logits, end_logits, context_pos, offsets):
-    """Tìm đoạn (đầu, cuối) có điểm cao nhất trong phần hợp đồng; trả về (điểm, ký tự đầu, ký tự cuối)."""
-    top_starts = context_pos[start_logits[context_pos].topk(min(TOP_K, len(context_pos))).indices]
-    top_ends = context_pos[end_logits[context_pos].topk(min(TOP_K, len(context_pos))).indices]
-    best = (float("-inf"), 0, 0)
-    for start in top_starts.tolist():
-        for end in top_ends.tolist():
-            if start <= end < start + MAX_ANSWER_TOKENS:
-                score = (start_logits[start] + end_logits[end]).item()
-                if score > best[0]:
-                    best = (score, offsets[start][0], offsets[end][1])
-    return best
+    """TODO 2: tìm đoạn (token đầu, token cuối) có tổng điểm cao nhất trong PHẦN HỢP ĐỒNG.
+
+    - start_logits, end_logits: tensor điểm của từng token trong cửa sổ.
+    - context_pos: tensor vị trí các token thuộc hợp đồng (bỏ câu hỏi và token đặc biệt).
+    - offsets: danh sách (ký tự đầu, ký tự cuối) của từng token.
+    Điều kiện hợp lệ: đầu <= cuối < đầu + MAX_ANSWER_TOKENS. Điểm của đoạn = start_logits[đầu] + end_logits[cuối].
+    Để nhanh, chỉ thử TOP_K vị trí đầu và TOP_K vị trí cuối tốt nhất (tensor.topk).
+    Trả về (điểm, ký tự đầu, ký tự cuối); nếu không có đoạn hợp lệ thì (-inf, 0, 0).
+    """
+    ...
 
 
 def has_answer(best_score, null_score, threshold=0.0):
-    """Luật của SQuAD v2: có đáp án khi điểm đáp án tốt nhất vượt điểm "không có" cộng ngưỡng."""
-    return best_score > null_score + threshold
+    """TODO 3: luật của SQuAD v2. Có đáp án khi điểm đáp án tốt nhất vượt điểm "không có" cộng ngưỡng.
+
+    Trả về True hoặc False.
+    """
+    ...
 
 
 def answer_question(tokenizer, model, question, context, max_length, overlap):

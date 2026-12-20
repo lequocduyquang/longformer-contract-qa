@@ -1,17 +1,48 @@
-# App hỏi đáp hợp đồng thật với Longformer (BẢN ĐÁP ÁN, dành cho giảng viên)
+# Bài tập: app hỏi đáp hợp đồng thật với Longformer
 
-**Nhánh `main` là bản đáp án đầy đủ.** Bản bài tập cho học viên (7 TODO, test báo lỗi cho tới khi điền) nằm ở nhánh `develop`. Ghi chú review của giảng viên: `REVIEW.md`. Demo trên lớp dùng nhánh này.
+Bạn nhận một app đã dựng sẵn khung (giao diện, nạp model, đọc dữ liệu). **Phần lõi bị bỏ trống: 7 TODO.** Điền xong, app chạy được và bạn tự đo xem Longformer có thật sự hơn cắt chunk 512 hay không.
 
-Ví dụ thực tế cho Buổi 13, dùng ở phần chốt (mục C2b của `kich-ban-giang-chi-tiet.html`, 5 phút) hoặc làm bài về nhà.
+Dữ liệu: hợp đồng thật của bộ CUAD (CC BY 4.0, The Atticus Project), mỗi câu hỏi có đáp án chuẩn do luật sư gán nhãn. Model chỉ hiểu **tiếng Anh**.
 
-Dữ liệu là **hợp đồng thật** của bộ CUAD (Contract Understanding Atticus Dataset, giấy phép CC BY 4.0, The Atticus Project): các hợp đồng nộp cho cơ quan chứng khoán Mỹ, mỗi câu hỏi có **đáp án chuẩn do luật sư gán nhãn**. App chứa sẵn 8 hợp đồng dài 2.224 đến 3.473 token (`data/cuad-mau.json`), dài hơn nhiều so với 512 nên bị cắt thành 5 đến 8 chunk.
+## Cách làm
 
-App chạy **cùng một model** theo hai cách và đặt cạnh nhau, rồi so với đáp án chuẩn (✅ khớp, ❌ lệch):
+1. `pip install -r requirements.txt -r requirements-dev.txt`
+2. `pytest` (lúc đầu **gần như mọi test đều báo lỗi**, đó là bình thường: test viết trước, code điền sau).
+3. Mở file có `TODO`, đọc docstring (có gợi ý), điền code, chạy lại `pytest` cho tới khi xanh hết.
+4. Chạy app: `python main.py` (Colab: `python main.py --share`). Thử vài hợp đồng và câu hỏi.
+5. Chạy `python -m scripts.evaluate_all` trên Colab T4, **chép bảng kết quả** vào phần "Nhận xét" bên dưới.
 
-- **Longformer đọc cả hợp đồng một lượt** (cửa sổ 4096 token, 1 lần chạy model).
-- **Cắt chunk 512** (kiểu BERT cổ điển, nhiều lần chạy).
+## 7 TODO
 
-Màn hình hiện đáp án tô vàng trong văn bản, điểm tin cậy, số lần chạy, thời gian, và "bản đồ cửa sổ" (xanh dương: model nhìn đoạn nào, đỏ: đáp án model, xanh lá: đáp án chuẩn). Có thể chọn hợp đồng thật, hoặc dán hợp đồng của bạn (khi đó không có đáp án chuẩn).
+| # | Hàm | File | Test | Ý chính |
+|---|---|---|---|---|
+| 1 | `create_question_global_mask` | `longformer_qa/qa.py` | `tests/test_qa.py` | Global attention cho câu hỏi (giống bài 02, TODO 4) |
+| 2 | `find_best_span` | `longformer_qa/qa.py` | `tests/test_qa.py` | Chọn đoạn đáp án: đầu <= cuối < đầu + 30, chỉ trong phần hợp đồng |
+| 3 | `has_answer` | `longformer_qa/qa.py` | `tests/test_qa.py` | Luật "không có đáp án" của SQuAD v2 |
+| 4 | `to_highlight` | `longformer_qa/visualization.py` | `tests/test_visualization.py` | Tách văn bản để tô vàng đáp án |
+| 5 | `is_correct` | `longformer_qa/evaluation.py` | `tests/test_evaluation.py` | Đoạn model chọn có chạm đáp án chuẩn không |
+| 6 | `token_f1` | `longformer_qa/evaluation.py` | `tests/test_evaluation.py` | Thước đo khắt khe hơn `is_correct` |
+| 7 | `evaluate_dataset` | `longformer_qa/evaluation.py` | `tests/test_pipeline.py` | Đo cả bộ hợp đồng, ra bảng chứng cứ |
+
+Thứ tự gợi ý: 1, 2, 3 (chạy được model) → 4 (app tô đáp án) → 5, 6 → 7 (bảng so sánh).
+
+## Câu hỏi nghĩ thêm (không có test, ghi vài dòng trả lời)
+
+1. `is_correct` chỉ cần **chạm** đáp án chuẩn. Một đoạn dài 30 token bao trùm đáp án có được tính đúng không? So `accuracy` và `mean_f1` trong bảng: chênh nhiều thì nói lên điều gì?
+2. Khi chunk 512, mỗi chunk chạy riêng và code lấy **điểm "không có" nhỏ nhất** giữa các chunk. Điều đó làm chế độ chunk dễ trả lời hơn hay khó hơn so với Longformer? Thử đổi `threshold` của `has_answer` để kiểm tra.
+3. Câu hỏi nào Longformer đúng mà chunk sai, và ngược lại? Đáp án nằm ở đâu trong hợp đồng (đầu, giữa, cuối)? Overlap 0, 64, 128 ảnh hưởng thế nào?
+4. Bảng đo có 64 câu hỏi từ 8 hợp đồng: có đủ để kết luận không? Điều gì có thể làm kết quả của bạn lệch?
+
+## Mở rộng (chọn một nếu còn thời gian)
+
+- Thêm slider ngưỡng "không có đáp án" vào `ui.py` và truyền xuống `has_answer`.
+- Viết `ui_fastapi.py`: cùng `longformer_qa.qa.answer_question`, nhưng trả JSON qua FastAPI. Lõi không phải sửa.
+- Thêm hợp đồng thứ 9 của riêng bạn vào `data/cuad-mau.json` (cần đáp án chuẩn), đo lại.
+- Tiếng Việt: model này không hiểu. Bạn nghĩ cần những gì để làm bản tiếng Việt?
+
+## Nhận xét của bạn
+
+(Dán bảng từ `scripts.evaluate_all` và trả lời các câu hỏi nghĩ thêm ở đây.)
 
 ## Chạy
 
@@ -25,21 +56,6 @@ Colab T4 (khuyên dùng khi dạy, mỗi học viên một link):
 Máy cá nhân: `pip install -r requirements.txt` rồi `python main.py` (CPU chạy được nhưng chậm hơn).
 
 Model: `mrm8488/longformer-base-4096-finetuned-squadv2` (Longformer đã finetune SQuAD v2, biết trả lời "không có đáp án"). Chỉ hiểu **tiếng Anh**, nên hợp đồng và câu hỏi viết bằng tiếng Anh.
-
-## Gợi ý dùng trên lớp (cho phần chốt hoặc bài về nhà)
-
-1. Hỏi "Which law governs this contract?": điều khoản luật áp dụng thường nằm ở cuối hợp đồng. Xem model nào tìm ra, nhìn vạch đỏ so với vạch xanh lá trên bản đồ.
-2. Kéo overlap của chunk về 0, rồi hỏi các câu về ngày tháng và bên ký hợp đồng, xem có câu nào mà đáp án nằm đúng chỗ chunk cắt (giống tab 0 của simulator).
-3. Chọn câu hỏi mà hợp đồng **không có** đáp án chuẩn (trong danh sách thường có vài nhãn trống): xem model có biết nói "không tìm thấy" không.
-4. Dán hợp đồng dài hơn 4096 token: Longformer cũng phải chia cửa sổ. Đó là giới hạn của nó.
-
-## Điều cần nói thật khi dạy
-
-- **Chưa kiểm chất lượng đáp án với trọng số thật.** Máy giảng viên tải trọng số Hugging Face bị lỗi 403, nên test chạy bằng model ngẫu nhiên cùng kiến trúc, chỉ kiểm cấu trúc (số lần chạy, tô đáp án không mất chữ, bản đồ vẽ được, hàm chấm khớp). Giảng viên chạy thử trên Colab T4 trước giờ học, thử đủ 8 hợp đồng, ghi câu nào Longformer thắng, hòa, thua chunk, và sửa mục C2b của kịch bản cho khớp.
-- **Không hứa Longformer luôn đáp án tốt hơn chunk.** Nếu đáp án nằm gọn trong một điều khoản, chunk 512 thường cũng đúng. Cái app cho thấy chắc chắn là: 1 lần chạy so với nhiều lần chạy, và chuyện đáp án bị cắt đôi khi overlap nhỏ. Còn chuyện kết quả hai bên có khác nhau không thì tuỳ câu hỏi, cứ để học viên tự thử.
-- Dữ liệu đã chọn 8 hợp đồng rải đều theo tên (không chọn lọc theo việc model trả lời tốt hay không) và 8 loại câu hỏi ngắn (tên hợp đồng, các bên, ngày ký, ngày hiệu lực, ngày hết hạn, thời hạn gia hạn, luật áp dụng, thời hạn báo trước). Câu hỏi bằng tiếng Anh do giảng viên viết lại từ tên nhãn của CUAD, không phải câu hỏi gốc của CUAD.
-- `scripts/prepare_data.py` (chạy `python -m scripts.prepare_data`) là script giảng viên chạy để tạo lại `data/cuad-mau.json` từ CUAD_v1.zip (Zenodo 4595826); học viên không cần chạy.
-- So sánh điểm giữa các chunk chỉ là xấp xỉ (mỗi chunk chạy riêng, điểm không cùng thang đo). Đó cũng là một điểm yếu của cách cắt chunk.
 
 ## Cấu trúc thư mục
 
@@ -72,3 +88,14 @@ pytest
 ```
 
 Cần mạng để tải tokenizer, không tải trọng số. Test kiểm số lần chạy, tô đáp án không mất chữ, bản đồ vẽ được, hàm chấm khớp đáp án chuẩn, giao diện dựng được.
+
+## Làm việc với Git
+
+```
+git clone https://github.com/lequocduyquang/longformer-contract-qa.git
+cd longformer-contract-qa
+git checkout develop              # bài tập nằm ở đây (nhánh mặc định)
+git checkout -b ten-ban/todo      # tạo nhánh riêng của bạn, làm và commit ở đó
+```
+
+Nhánh `main` là bản đáp án đầy đủ: chỉ mở xem **sau khi** bạn đã tự làm hoặc kẹt thật sự.
