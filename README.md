@@ -10,8 +10,9 @@ Dữ liệu: hợp đồng thật của bộ CUAD (CC BY 4.0, The Atticus Projec
 1. `pip install -r requirements.txt -r requirements-dev.txt`
 2. `pytest`: lúc đầu **nhiều test báo lỗi**, đó là bình thường (test viết trước, code điền sau).
 3. Mở `longformer_qa/qa.py`, điền 5 TODO theo thứ tự, chạy lại `pytest` sau mỗi TODO cho tới khi xanh hết.
-4. **Chạy app và thử nghiệm**: `python main.py` (Colab: `python main.py --share`). Phần hiển thị, chấm đúng/sai và đo cả bộ hợp đồng đã làm sẵn, bạn chỉ cần điền lõi là app chạy.
-5. Làm bảng "Thử nghiệm" ở dưới, ghi vào phần "Nhận xét của bạn".
+4. **Đổi model sang safetensors (một lần)**: `python -m scripts.convert_model` (xem mục "Xử lý lỗi thường gặp" vì sao cần; mất 1 đến 2 phút, cần mạng tải được Hugging Face).
+5. **Chạy app và thử nghiệm**: `python main.py` (Colab: `python main.py --share`). Phần hiển thị, chấm đúng/sai và đo cả bộ hợp đồng đã làm sẵn, bạn chỉ cần điền lõi là app chạy.
+6. Làm bảng "Thử nghiệm" ở dưới, ghi vào phần "Nhận xét của bạn".
 
 ## 5 TODO (cả 5 nằm trong `longformer_qa/qa.py`)
 
@@ -123,3 +124,14 @@ LONGFORMER_MODEL=./model-longformer python main.py      # Windows PowerShell: $e
 ```
 
 Chạy `pytest` không cần tải trọng số, nên vẫn chạy được khi bị chặn (chỉ cần tải tokenizer nhỏ).
+
+**`UnpicklingError: Cannot use weights_only=True with a checkpoint that is not in the zipfile format`**
+
+Model này lưu bằng định dạng pickle cũ (trước PyTorch 1.6). PyTorch mới từ chối đọc theo mặc định vì file pickle có thể chứa mã độc. Cách làm đúng là đổi sang safetensors **một lần**, rồi dùng bản đã đổi:
+
+```
+python -m scripts.convert_model      # tải model, đổi sang safetensors, lưu vào model-longformer/
+python main.py                        # tự dùng thư mục model-longformer/
+```
+
+Lưu ý bảo mật: bước đổi phải đọc file pickle với `weights_only=False`, tức là chấp nhận rủi ro chạy mã trong file đó. Vì vậy nên chạy trên Google Colab (máy ảo dùng một lần) và chỉ với model bạn tin tưởng. Sau khi đổi, mọi lần chạy sau đều an toàn.
